@@ -34,7 +34,7 @@ COUNTRY_CITIES = {
 LANGUAGES = {"en": "🇺🇸", "es": "🇪🇸", "fr": "🇫🇷", "de": "🇩🇪", "zh": "🇨🇳", "ja": "🇯🇵"}
 TRANSLATIONS = {
     "en": {
-        "dashboard_title": "Interactive PM2.5 Dashboard",
+        "dashboard_title": "Breathe Easy: Weekly PM2.5 Tracker",
         "dashboard_subtitle": "Visualize air quality data for any city in the world.",
         "search_placeholder": "Enter city name...",
         "current_data_subtitle": "Last 7 days average PM2.5 air quality data.",
@@ -54,7 +54,7 @@ TRANSLATIONS = {
         "error_city_empty": "City name cannot be empty.",
     },
     "es": {
-        "dashboard_title": "Panel Interactivo de PM2.5",
+        "dashboard_title": "Respira Fácil: Rastreador Semanal de PM2.5",
         "dashboard_subtitle": "Visualice datos de calidad del aire de cualquier ciudad del mundo.",
         "search_placeholder": "Ingrese el nombre de la ciudad...",
         "current_data_subtitle": "Datos promedio de calidad del aire PM2.5 de los últimos 7 días.",
@@ -74,7 +74,7 @@ TRANSLATIONS = {
         "error_city_empty": "El nombre de la ciudad no puede estar vacío.",
     },
     "fr": {
-        "dashboard_title": "Tableau de bord interactif PM2.5",
+        "dashboard_title": "Respirez Facilement : Suivi Hebdomadaire des PM2.5",
         "dashboard_subtitle": "Visualisez les données sur la qualité de l'air de n'importe quelle ville du monde.",
         "search_placeholder": "Entrez le nom de la ville...",
         "current_data_subtitle": "Données moyennes sur la qualité de l'air PM2.5 des 7 derniers jours.",
@@ -94,7 +94,7 @@ TRANSLATIONS = {
         "error_city_empty": "Le nom de la ville ne peut pas être vide.",
     },
     "de": {
-        "dashboard_title": "Interaktives PM2.5-Dashboard",
+        "dashboard_title": "Atmen Sie Leicht: Wöchentlicher PM2.5-Tracker",
         "dashboard_subtitle": "Visualisieren Sie Luftqualitätsdaten für jede Stadt der Welt.",
         "search_placeholder": "Stadtnamen eingeben...",
         "current_data_subtitle": "Durchschnittliche PM2.5-Luftqualitätsdaten der letzten 7 Tage.",
@@ -114,7 +114,7 @@ TRANSLATIONS = {
         "error_city_empty": "Der Stadtname darf nicht leer sein.",
     },
     "zh": {
-        "dashboard_title": "交互式PM2.5仪表板",
+        "dashboard_title": "轻松呼吸：每周PM2.5追踪器",
         "dashboard_subtitle": "可视化世界任何城市的空气质量数据。",
         "search_placeholder": "输入城市名称...",
         "current_data_subtitle": "过去7天平均PM2.5空气质量数据。",
@@ -134,7 +134,7 @@ TRANSLATIONS = {
         "error_city_empty": "城市名称不能为空。",
     },
     "ja": {
-        "dashboard_title": "インタラクティブPM2.5ダッシュボード",
+        "dashboard_title": "楽に呼吸：週間PM2.5トラッカー",
         "dashboard_subtitle": "世界のどの都市の空気質データも視覚化します。",
         "search_placeholder": "都市名を入力...",
         "current_data_subtitle": "過去7日間の平均PM2.5空気質データ。",
@@ -167,6 +167,11 @@ class PMState(rx.State):
     API_KEY: str = "e0ed2be2dad5338336c63d1926263cc4"
     language: str = "en"
     show_lang_menu: bool = False
+    dark_mode: bool = False
+
+    @rx.event
+    def toggle_dark_mode(self):
+        self.dark_mode = not self.dark_mode
 
     @rx.var
     def languages(self) -> dict[str, str]:
@@ -180,6 +185,7 @@ class PMState(rx.State):
     def set_language(self, lang: str):
         self.language = lang
         self.show_lang_menu = False
+        return PMState.fetch_data
 
     @rx.event
     def toggle_lang_menu(self):
@@ -224,12 +230,14 @@ class PMState(rx.State):
                 "Date": self.t["table_header_date"],
             },
         )
+        font_color = "#E5E7EB" if self.dark_mode else "#18181B"
+        grid_color = "#374151" if self.dark_mode else "#E4E4E7"
         fig.update_layout(
             plot_bgcolor="rgba(0,0,0,0)",
             paper_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Inter, sans-serif", color="#18181B"),
+            font=dict(family="Inter, sans-serif", color=font_color),
             xaxis=dict(showgrid=False),
-            yaxis=dict(gridcolor="#E4E4E7"),
+            yaxis=dict(gridcolor=grid_color),
             showlegend=False,
             margin=dict(t=20, b=20, l=40, r=20),
         )
@@ -238,14 +246,13 @@ class PMState(rx.State):
     @rx.event(background=True)
     async def fetch_data(self, form_data: dict | None = None):
         async with self:
-            if form_data and "city" in form_data:
+            if form_data and "city" in form_data and form_data["city"]:
                 self.city = form_data["city"]
             if not self.city:
                 self.error = self.t["error_city_empty"]
                 return
             self.loading = True
             self.error = ""
-            self.data = []
         try:
             geocode_url = f"http://api.openweathermap.org/data/2.5/weather?q={self.city}&appid={self.API_KEY}&lang={self.language}"
             geo_response = requests.get(geocode_url)
@@ -295,11 +302,13 @@ class PMState(rx.State):
             async with self:
                 self.error = f"Network error: {e}"
                 self.loading = False
+                self.data = []
         except Exception as e:
             logging.exception(f"Error fetching data: {e}")
             async with self:
                 self.error = str(e)
                 self.loading = False
+                self.data = []
 
     @rx.event
     def select_city(self, city: str):
