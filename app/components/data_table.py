@@ -11,7 +11,7 @@ def get_aqi_badge(category: str) -> rx.Component:
         "Very Unhealthy": "bg-purple-100 text-purple-800 border-purple-200",
     }
     return rx.el.span(
-        category,
+        PMState.t[category],
         class_name=f"px-3 py-1 text-xs font-semibold rounded-full w-fit border {color_map.get(category, 'bg-gray-100')}",
     )
 
@@ -19,22 +19,23 @@ def get_aqi_badge(category: str) -> rx.Component:
 def data_table() -> rx.Component:
     return rx.el.div(
         rx.el.h3(
-            "Daily Breakdown", class_name="text-xl font-semibold text-gray-800 mb-4"
+            PMState.t["table_title"],
+            class_name="text-xl font-semibold text-gray-800 mb-4",
         ),
         rx.el.div(
             rx.el.table(
                 rx.el.thead(
                     rx.el.tr(
                         rx.el.th(
-                            "Date",
+                            PMState.t["table_header_date"],
                             class_name="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider",
                         ),
                         rx.el.th(
-                            "PM2.5 (µg/m³)",
+                            PMState.t["table_header_pm25"],
                             class_name="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider",
                         ),
                         rx.el.th(
-                            "AQI Category",
+                            PMState.t["table_header_aqi"],
                             class_name="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider",
                         ),
                     ),

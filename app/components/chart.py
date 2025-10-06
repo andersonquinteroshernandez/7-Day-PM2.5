@@ -5,7 +5,8 @@ from app.state import PMState
 def chart_view() -> rx.Component:
     return rx.el.div(
         rx.el.h3(
-            "7-Day PM2.5 Trend", class_name="text-xl font-semibold text-gray-800 mb-2"
+            PMState.t["chart_title"],
+            class_name="text-xl font-semibold text-gray-800 mb-2",
         ),
         rx.cond(
             PMState.chart,

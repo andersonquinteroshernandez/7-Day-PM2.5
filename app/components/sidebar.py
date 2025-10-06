@@ -23,7 +23,10 @@ def sidebar() -> rx.Component:
         rx.el.div(
             rx.el.div(
                 rx.icon("globe", class_name="h-6 w-6 mr-2 text-gray-600"),
-                rx.el.h2("Country", class_name="text-lg font-semibold text-gray-800"),
+                rx.el.h2(
+                    PMState.t["sidebar_country"],
+                    class_name="text-lg font-semibold text-gray-800",
+                ),
                 class_name="flex items-center p-4 border-b border-gray-200",
             ),
             rx.el.div(
@@ -40,7 +43,8 @@ def sidebar() -> rx.Component:
             rx.el.div(
                 rx.icon("map", class_name="h-6 w-6 mr-2 text-gray-600"),
                 rx.el.h2(
-                    "Other Cities", class_name="text-lg font-semibold text-gray-800"
+                    PMState.t["sidebar_other_cities"],
+                    class_name="text-lg font-semibold text-gray-800",
                 ),
                 class_name="flex items-center p-4 border-b border-t border-gray-200",
             ),

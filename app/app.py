@@ -2,13 +2,15 @@ import reflex as rx
 from app.state import PMState
 from app.components.chart import chart_view
 from app.components.data_table import data_table
+from app.components.sidebar import sidebar
+from app.components.language_selector import language_selector
 
 
 def search_bar() -> rx.Component:
     return rx.el.form(
         rx.el.div(
             rx.el.input(
-                placeholder="Enter city name...",
+                placeholder=PMState.t["search_placeholder"],
                 name="city",
                 default_value=PMState.city,
                 class_name="w-full px-4 py-3 text-base font-medium text-gray-800 bg-white border border-gray-300 rounded-l-xl focus:ring-2 focus:ring-blue-500 focus:outline-none transition-shadow",
@@ -58,16 +60,12 @@ def dashboard_content() -> rx.Component:
             class_name="text-3xl font-bold text-gray-900",
         ),
         rx.el.p(
-            "Last 7 days average PM2.5 air quality data.",
-            class_name="text-gray-500 mt-1 mb-8",
+            PMState.t["current_data_subtitle"], class_name="text-gray-500 mt-1 mb-8"
         ),
         chart_view(),
         data_table(),
         class_name="w-full transition-opacity duration-300",
     )
-
-
-from app.components.sidebar import sidebar
 
 
 def index() -> rx.Component:
@@ -76,15 +74,18 @@ def index() -> rx.Component:
         rx.el.main(
             rx.el.div(
                 rx.el.div(
+                    language_selector(), class_name="absolute top-4 right-4 z-10"
+                ),
+                rx.el.div(
                     rx.icon("leaf", class_name="h-10 w-10 text-green-600"),
                     rx.el.h1(
-                        "Interactive PM2.5 Dashboard",
+                        PMState.t["dashboard_title"],
                         class_name="text-4xl font-bold tracking-tight text-gray-900",
                     ),
                     class_name="flex items-center gap-4",
                 ),
                 rx.el.p(
-                    "Visualize air quality data for any city in the world.",
+                    PMState.t["dashboard_subtitle"],
                     class_name="text-lg text-gray-600 mt-2 mb-8",
                 ),
                 search_bar(),
@@ -102,7 +103,7 @@ def index() -> rx.Component:
                                     class_name="h-12 w-12 text-gray-400 mb-4",
                                 ),
                                 rx.el.p(
-                                    "Enter a city to see the air quality data.",
+                                    PMState.t["no_data_placeholder"],
                                     class_name="text-gray-500 font-medium",
                                 ),
                                 class_name="flex flex-col items-center justify-center h-96 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-300 mt-8",
@@ -111,7 +112,7 @@ def index() -> rx.Component:
                     ),
                     class_name="w-full mt-8",
                 ),
-                class_name="container mx-auto max-w-5xl px-4 py-12",
+                class_name="container mx-auto max-w-5xl px-4 py-12 relative",
             ),
             class_name="flex-1 overflow-y-auto",
         ),
