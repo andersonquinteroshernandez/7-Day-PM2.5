@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 from datetime import datetime, timedelta, timezone
 from typing import TypedDict, Any
 import logging
+from collections import defaultdict
 
 
 class PMData(TypedDict):
@@ -14,12 +15,31 @@ class PMData(TypedDict):
     aqi_category: str
 
 
+COUNTRY_CITIES = {
+    "SV": ["San Salvador", "Santa Ana", "San Miguel", "Soyapango"],
+    "US": ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix"],
+    "MX": ["Mexico City", "Guadalajara", "Monterrey", "Puebla"],
+    "ES": ["Madrid", "Barcelona", "Valencia", "Seville"],
+    "FR": ["Paris", "Marseille", "Lyon", "Toulouse"],
+    "DE": ["Berlin", "Hamburg", "Munich", "Cologne"],
+    "IT": ["Rome", "Milan", "Naples", "Turin"],
+    "GB": ["London", "Birmingham", "Manchester", "Leeds"],
+    "CN": ["Beijing", "Shanghai", "Guangzhou", "Shenzhen"],
+    "JP": ["Tokyo", "Osaka", "Nagoya", "Fukuoka"],
+    "BR": ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador"],
+    "IN": ["Mumbai", "Delhi", "Bangalore", "Kolkata"],
+    "CA": ["Toronto", "Montreal", "Vancouver", "Calgary"],
+    "AU": ["Sydney", "Melbourne", "Brisbane", "Perth"],
+}
+
+
 class PMState(rx.State):
     city: str = "San Salvador"
     loading: bool = False
     error: str = ""
     data: list[PMData] = []
     country: str = ""
+    country_cities: list[str] = []
     chart: go.Figure | None = None
     API_KEY: str = "e0ed2be2dad5338336c63d1926263cc4"
 
@@ -122,6 +142,7 @@ class PMState(rx.State):
             async with self:
                 self.data = processed_data
                 self.country = country_code
+                self.country_cities = COUNTRY_CITIES.get(country_code, [])
                 self.loading = False
                 self._create_chart()
         except requests.exceptions.RequestException as e:
@@ -134,3 +155,8 @@ class PMState(rx.State):
             async with self:
                 self.error = str(e)
                 self.loading = False
+
+    @rx.event
+    def select_city(self, city: str):
+        self.city = city
+        return PMState.fetch_data

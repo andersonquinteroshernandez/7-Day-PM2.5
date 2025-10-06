@@ -67,47 +67,55 @@ def dashboard_content() -> rx.Component:
     )
 
 
+from app.components.sidebar import sidebar
+
+
 def index() -> rx.Component:
-    return rx.el.main(
-        rx.el.div(
+    return rx.el.div(
+        sidebar(),
+        rx.el.main(
             rx.el.div(
-                rx.icon("leaf", class_name="h-10 w-10 text-green-600"),
-                rx.el.h1(
-                    "Interactive PM2.5 Dashboard",
-                    class_name="text-4xl font-bold tracking-tight text-gray-900",
+                rx.el.div(
+                    rx.icon("leaf", class_name="h-10 w-10 text-green-600"),
+                    rx.el.h1(
+                        "Interactive PM2.5 Dashboard",
+                        class_name="text-4xl font-bold tracking-tight text-gray-900",
+                    ),
+                    class_name="flex items-center gap-4",
                 ),
-                class_name="flex items-center gap-4",
-            ),
-            rx.el.p(
-                "Visualize air quality data for any city in the world.",
-                class_name="text-lg text-gray-600 mt-2 mb-8",
-            ),
-            search_bar(),
-            rx.cond(PMState.error != "", error_message(), rx.fragment()),
-            rx.el.div(
-                rx.cond(
-                    PMState.loading,
-                    skeleton_loader(),
+                rx.el.p(
+                    "Visualize air quality data for any city in the world.",
+                    class_name="text-lg text-gray-600 mt-2 mb-8",
+                ),
+                search_bar(),
+                rx.cond(PMState.error != "", error_message(), rx.fragment()),
+                rx.el.div(
                     rx.cond(
-                        PMState.has_data,
-                        dashboard_content(),
-                        rx.el.div(
-                            rx.icon(
-                                "bar-chart-2", class_name="h-12 w-12 text-gray-400 mb-4"
+                        PMState.loading,
+                        skeleton_loader(),
+                        rx.cond(
+                            PMState.has_data,
+                            dashboard_content(),
+                            rx.el.div(
+                                rx.icon(
+                                    "bar-chart-2",
+                                    class_name="h-12 w-12 text-gray-400 mb-4",
+                                ),
+                                rx.el.p(
+                                    "Enter a city to see the air quality data.",
+                                    class_name="text-gray-500 font-medium",
+                                ),
+                                class_name="flex flex-col items-center justify-center h-96 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-300 mt-8",
                             ),
-                            rx.el.p(
-                                "Enter a city to see the air quality data.",
-                                class_name="text-gray-500 font-medium",
-                            ),
-                            class_name="flex flex-col items-center justify-center h-96 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-300 mt-8",
                         ),
                     ),
+                    class_name="w-full mt-8",
                 ),
-                class_name="w-full mt-8",
+                class_name="container mx-auto max-w-5xl px-4 py-12",
             ),
-            class_name="container mx-auto max-w-5xl px-4 py-12",
+            class_name="flex-1 overflow-y-auto",
         ),
-        class_name="font-['Inter'] bg-white min-h-screen",
+        class_name="font-['Inter'] bg-white min-h-screen flex",
         on_mount=PMState.fetch_data,
     )
 
